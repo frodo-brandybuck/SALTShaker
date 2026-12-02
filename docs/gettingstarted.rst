@@ -44,6 +44,11 @@ The parquet file has one row per SN.  Each row needs these metadata columns:
 * `SNID`, `SURVEY`, `RA`, `DEC`, `MWEBV`, `SEARCH_PEAKMJD`, `FILTERS`
 * `REDSHIFT_HELIO`, `REDSHIFT_CMB` and `VPEC`, each with a matching `_err` column
 
+Optional `HOSTGAL_LOGMASS` and `HOSTGAL_LOGMASS_err` columns give host masses,
+used like the `HOSTGAL_LOGMASS` header of a SNANA file: only when the
+`snparlist` file has no `HOST_LOGMASS` column.  Leave them null for SNe without
+a mass.
+
 It also needs two nested columns:
 
 * `lc`, the light curve, with the same columns as the `VARLIST` of a SNANA
