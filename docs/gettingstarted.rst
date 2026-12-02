@@ -16,6 +16,21 @@ following commands::
 
 Training results will be in the `output/` directory.
 
+To train with the host-mass-dependent correction to M0 and M1 (see ``masscorrection_rank``
+in :ref:`configuration`), run::
+
+  trainsalt -c traingradient_masscorrection.conf
+
+This reads host masses from `SALT3_PARS_INIT_PP_MASS.LIST`, which takes them from the
+Pantheon+ distance table (`Pantheon+SH0ES.dat` in the Pantheon+ data release) and, for SNe not
+in that table, from the light-curve headers; 1001 of its 1145 SNe have a mass. Values that mark
+a host without a measurement are listed as -9, or missing: masses of 7.0 or less (the Pantheon+
+floor of 7.0 and the header placeholders 2.0 and 6.0), uncertainties of 5 dex or more, and 10.0
+without an uncertainty. Pantheon+ caps masses at 11.5, the highest default knot, and gives no
+uncertainty for 65 of the masses, which the training then treats as exact. SNe without a mass
+follow the sample's mass distribution. The training writes to `output_masscorrection/` and
+makes only the model-summary validation plots, including `SALTmasscomp.pdf`.
+
 Training from a parquet file
 ============================
 
@@ -54,18 +69,16 @@ and lower `gradientmaxiter` to 50, so that each run takes a few minutes.
 Then, with `SALT3TRAIN_PanPlus_CSPDR3.parquet` holding the CSPDR3 SNe::
 
   cd saltshaker-latest-training
-  trainsalt -c traingradient.conf --maxsn None --phaserange -20 50 \
+  trainsalt -c traingradient.conf --maxsn None \
       --trainingconfig quick_gradientspec.conf --outputdir output_dat \
       --snlists SALT3TRAIN_PanPlus/SALT3TRAIN_PanPlus_CSPDR3/SALT3TRAIN_PanPlus_CSPDR3.LIST
-  trainsalt -c traingradient.conf --maxsn None --phaserange -20 50 \
+  trainsalt -c traingradient.conf --maxsn None \
       --trainingconfig quick_gradientspec.conf --outputdir output_parquet \
       --snlists SALT3TRAIN_PanPlus_CSPDR3.parquet
 
 Use `--maxsn None` rather than a `maxsn` cut.  With several `.LIST` files,
 `maxsn` is split between the lists, but a parquet file counts as one list, so
-the two runs would train on different SNe.  `--phaserange -20 50` keeps the
-model phase range inside the default SALT2 starting templates, which end at
-+50 days.
+the two runs would train on different SNe.
 
 Both runs read the same data: 13 SNe, with 1498 photometric and 6105
 spectroscopic observations after cuts.  A short run like this is not
