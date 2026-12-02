@@ -16,8 +16,10 @@ def checkSALT(parameters,parlist,lcfiles,snlist,outdir,idx=0):
 		np.array([]),np.array([]),np.array([]),np.array([]),\
 		np.array([]),np.array([]),np.array([])
 	for l in lcfiles:
+		# Parquet SNe carry no SIM_SALT2 values to compare with, like .dat files
+		# without them, so make no plots
 		if l.lower().endswith('.parquet'):
-			continue
+			return(0)
 		if l.lower().endswith('.fits') or l.lower().endswith('.fits.gz'):
 
 			if '/' not in l:
