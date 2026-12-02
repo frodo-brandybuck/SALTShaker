@@ -31,6 +31,8 @@ uncertainty for 65 of the masses, which the training then treats as exact. SNe w
 follow the sample's mass distribution. The training writes to `output_masscorrection/` and
 makes only the model-summary validation plots, including `SALTmasscomp.pdf`.
 
+.. _parquet-input:
+
 Training from a parquet file
 ============================
 
@@ -86,7 +88,9 @@ Use `--maxsn None` rather than a `maxsn` cut.  With several `.LIST` files,
 the two runs would train on different SNe.
 
 Both runs read the same data: 13 SNe, with 1498 photometric and 6105
-spectroscopic observations after cuts.  A short run like this is not
-converged, so repeated runs on the *same* input can end at different
-chi-squared values.  Compare the parquet run against that run-to-run spread,
-not against an exact match.
+spectroscopic observations after cuts.  Training is reproducible: two runs on
+the same input give identical results.  The two inputs list the SNe in a
+different order, which only changes the order in which floating-point sums are
+added, so the parquet and SNANA runs should agree to within about 1e-15 in
+`salt3_parameters.dat` and the model templates.  A larger difference means the
+two inputs do not hold the same data.

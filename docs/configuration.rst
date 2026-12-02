@@ -50,6 +50,9 @@ Input Files
      - **Required.** Path to ASCII file(s) listing supernova data files.
        Multiple files can be comma-separated. Each file contains paths to
        SNANA-format photometry and spectroscopy files. See :ref:`data-format`.
+       A path ending in ``.parquet`` is read instead as one file holding all
+       of its SNe; see :ref:`parquet-input`. ``maxsn`` counts a parquet file
+       as a single list.
    * - ``tmaxlist``
      - path
      - File containing time of maximum light for each SN. Space-delimited
