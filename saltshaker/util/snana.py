@@ -536,6 +536,13 @@ class SuperNova(object):
             'VPEC': str(df.iloc[i].VPEC) + ' +- ' + str(df.iloc[i].VPEC_err),
             **df.iloc[i].lc,
             'END_PHOTOMETRY': '' }  # Dictionary for all non spec-specific data.
+        # Host mass in the .dat header form 'value +- error', read by
+        # readutils.readhostlogmass. Left unset when the SN has no mass.
+        if 'HOSTGAL_LOGMASS' in df.columns and pd.notna(df.iloc[i].HOSTGAL_LOGMASS):
+            mass = str(df.iloc[i].HOSTGAL_LOGMASS)
+            if 'HOSTGAL_LOGMASS_err' in df.columns and pd.notna(df.iloc[i].HOSTGAL_LOGMASS_err):
+                mass += ' +- ' + str(df.iloc[i].HOSTGAL_LOGMASS_err)
+            dict['HOSTGAL_LOGMASS'] = mass
         if df.iloc[i].spec != None:
             spec = df.iloc[i].spec
             varnames_spec = ' '.join(spec.keys())

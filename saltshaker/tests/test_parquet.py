@@ -44,6 +44,10 @@ def sn_to_parquet_row(sn):
     }
     for key in ['REDSHIFT_HELIO', 'REDSHIFT_CMB', 'VPEC']:
         row[key], row[key + '_err'] = _value_err(getattr(sn, key))
+    if 'HOSTGAL_LOGMASS' in sn.__dict__:
+        row['HOSTGAL_LOGMASS'], row['HOSTGAL_LOGMASS_err'] = _value_err(sn.HOSTGAL_LOGMASS)
+    else:
+        row['HOSTGAL_LOGMASS'], row['HOSTGAL_LOGMASS_err'] = np.nan, np.nan
     row['lc'] = {c: list(getattr(sn, c)) for c in LC_COLS}
 
     spectra = list(getattr(sn, 'SPECTRA', {}).values())
@@ -158,6 +162,10 @@ class test_parquet(unittest.TestCase):
                 self.assertEqual(a.num_specobs, b.num_specobs)
                 self.assertAlmostEqual(a.zHelio, b.zHelio)
                 self.assertAlmostEqual(a.tpk_guess, b.tpk_guess)
+                np.testing.assert_equal((a.hostlogmass, a.hostlogmasserr),
+                                        (b.hostlogmass, b.hostlogmasserr))
+        # The masses come from the parquet, not from a NaN default on both sides
+        self.assertTrue(all(np.isfinite(sn.hostlogmass) for sn in fromparquet.values()))
         self.assertTrue(any(sn.num_spec > 0 for sn in fromparquet.values()))
 
 
